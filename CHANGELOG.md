@@ -2,6 +2,13 @@
 
 Items marked with ⚠️ are breaking changes.
 
+## v2.0.1 - 2026-11-09
+
+### Fixed
+
+- Fixed an issue where the macros `(dec_)interval!` expanded the arguments twice.
+- Fixed an issue where `(Dec)Interval::rad` could return -0.0 instead of +0.0.
+
 ## v2.0.0 - 2024-08-07
 
 ### Added

@@ -1,6 +1,6 @@
 [package]
 name = "inari"
-version = "2.0.0"
+version = "2.0.1"
 authors = ["Masashi Mizuno"]
 edition = "2021"
 rust-version = "1.65.0"
