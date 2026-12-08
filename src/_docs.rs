@@ -1,5 +1,7 @@
 //! This module serves additional documentations and no code.
 
+#![allow(clippy::doc_overindented_list_items)]
+
 #[allow(unused_imports)]
 use crate::*;
 
