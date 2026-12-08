@@ -253,10 +253,7 @@ impl TryFrom<(f64, f64)> for DecInterval {
 macro_rules! _interval {
     ($a:expr, $b:expr) => {{
         use ::std::{convert::TryFrom, primitive::*};
-        fn is_f64(_: f64) {}
-        is_f64($a);
-        is_f64($b);
-        $crate::Interval::try_from(($a, $b))
+        <$crate::Interval as TryFrom<(f64, f64)>>::try_from(($a, $b))
     }};
 }
 
@@ -298,9 +295,7 @@ macro_rules! interval {
 macro_rules! interval {
     ($s:expr) => {{
         use ::std::primitive::*;
-        fn is_str(_: &str) {}
-        is_str($s);
-        $s.parse::<$crate::Interval>()
+        (str::parse::<$crate::Interval> as fn(&str) -> $crate::Result<$crate::Interval>)($s)
     }};
 
     ($a:expr, $b:expr) => {
@@ -348,9 +343,7 @@ macro_rules! interval {
 macro_rules! interval_exact {
     ($s:expr) => {{
         use ::std::primitive::*;
-        fn is_str(_: &str) {}
-        is_str($s);
-        $crate::Interval::_try_from_str_exact($s)
+        ($crate::Interval::_try_from_str_exact as fn(&str) -> $crate::Result<$crate::Interval>)($s)
     }};
 }
 
@@ -359,10 +352,7 @@ macro_rules! interval_exact {
 macro_rules! _dec_interval {
     ($a:expr, $b:expr) => {{
         use ::std::{convert::TryFrom, primitive::*};
-        fn is_f64(_: f64) {}
-        is_f64($a);
-        is_f64($b);
-        $crate::DecInterval::try_from(($a, $b))
+        <$crate::DecInterval as TryFrom<(f64, f64)>>::try_from(($a, $b))
     }};
 }
 
@@ -405,9 +395,7 @@ macro_rules! dec_interval {
 macro_rules! dec_interval {
     ($s:expr) => {{
         use ::std::primitive::*;
-        fn is_str(_: &str) {}
-        is_str($s);
-        $s.parse::<$crate::DecInterval>()
+        (str::parse::<$crate::DecInterval> as fn(&str) -> $crate::Result<$crate::DecInterval>)($s)
     }};
 
     ($a:expr, $b:expr) => {
@@ -429,13 +417,20 @@ macro_rules! const_interval {
     ($a:expr, $b:expr) => {{
         use ::std::{mem::transmute, primitive::*};
 
-        const _: () = assert!($a <= $b && $a != f64::INFINITY && $b != f64::NEG_INFINITY);
+        const __INARI_BOUNDS: (f64, f64) = ($a, $b);
 
-        #[allow(unused_unsafe)]
-        unsafe {
-            // Parentheses are used to avoid `clippy::double_neg`.
-            transmute::<[f64; 2], $crate::Interval>([-($a), $b])
-        }
+        const _: () = assert!(
+            __INARI_BOUNDS.0 <= __INARI_BOUNDS.1
+                && __INARI_BOUNDS.0 != f64::INFINITY
+                && __INARI_BOUNDS.1 != f64::NEG_INFINITY,
+            "invalid interval bounds: a <= b && a != f64::INFINITY && b != f64::NEG_INFINITY must hold"
+        );
+
+        const __INARI_INTERVAL: $crate::Interval = unsafe {
+            transmute::<[f64; 2], $crate::Interval>([-__INARI_BOUNDS.0, __INARI_BOUNDS.1])
+        };
+
+        __INARI_INTERVAL
     }};
 }
 
@@ -459,17 +454,22 @@ macro_rules! const_dec_interval {
             d: $crate::Decoration,
         }
 
-        #[allow(unused_unsafe)]
-        unsafe {
+        const __INARI_DEC_BOUNDS: (f64, f64) = ($a, $b);
+
+        const __INARI_DEC_INTERVAL: $crate::DecInterval = unsafe {
             transmute::<_DecInterval, $crate::DecInterval>(_DecInterval {
-                x: $crate::const_interval!($a, $b),
-                d: if $a == f64::NEG_INFINITY || $b == f64::INFINITY {
+                x: $crate::const_interval!(__INARI_DEC_BOUNDS.0, __INARI_DEC_BOUNDS.1),
+                d: if __INARI_DEC_BOUNDS.0 == f64::NEG_INFINITY
+                    || __INARI_DEC_BOUNDS.1 == f64::INFINITY
+                {
                     $crate::Decoration::Dac
                 } else {
                     $crate::Decoration::Com
                 },
             })
-        }
+        };
+
+        __INARI_DEC_INTERVAL
     }};
 }
 
