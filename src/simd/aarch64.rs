@@ -11,6 +11,16 @@ pub(crate) fn abs(x: F64X2) -> F64X2 {
     unsafe { vabsq_f64(x) }
 }
 
+/// Adds the lanes as 64-bit integers.
+pub(crate) fn add_i64(x: F64X2, y: F64X2) -> F64X2 {
+    unsafe {
+        transmute(vaddq_s64(
+            transmute::<F64X2, int64x2_t>(x),
+            transmute::<F64X2, int64x2_t>(y),
+        ))
+    }
+}
+
 pub(crate) fn add_rn(x: F64X2, y: F64X2) -> F64X2 {
     unsafe { vaddq_f64(x, y) }
 }
@@ -43,6 +53,10 @@ pub(crate) fn ceil(x: F64X2) -> F64X2 {
 
 pub(crate) fn constant(x: f64, y: f64) -> F64X2 {
     unsafe { transmute([x, y]) }
+}
+
+pub(crate) fn div_rn(x: F64X2, y: F64X2) -> F64X2 {
+    unsafe { vdivq_f64(x, y) }
 }
 
 pub(crate) fn eq(x: F64X2, y: F64X2) -> F64X2 {
@@ -101,12 +115,21 @@ pub(crate) fn minimum(x: F64X2, y: F64X2) -> F64X2 {
     unsafe { vminq_f64(x, y) }
 }
 
+pub(crate) fn mul_rn(x: F64X2, y: F64X2) -> F64X2 {
+    unsafe { vmulq_f64(x, y) }
+}
+
 pub(crate) fn neg(x: F64X2) -> F64X2 {
     unsafe { vnegq_f64(x) }
 }
 
 pub(crate) fn neg0(x: F64X2) -> F64X2 {
     constant(-extract0(x), extract1(x))
+}
+
+/// Returns `z - x * y` rounded to nearest.
+pub(crate) fn neg_mul_add_rn(x: F64X2, y: F64X2, z: F64X2) -> F64X2 {
+    unsafe { vfmsq_f64(z, x, y) }
 }
 
 pub(crate) fn or(x: F64X2, y: F64X2) -> F64X2 {
@@ -154,6 +177,15 @@ pub(crate) fn trunc(x: F64X2) -> F64X2 {
     unsafe { vrndq_f64(x) }
 }
 
+pub(crate) fn xor(x: F64X2, y: F64X2) -> F64X2 {
+    unsafe {
+        transmute(veorq_u64(
+            transmute::<F64X2, uint64x2_t>(x),
+            transmute::<F64X2, uint64x2_t>(y),
+        ))
+    }
+}
+
 fn shuffle12(x: F64X2, y: F64X2) -> F64X2 {
     constant(extract1(x), extract0(y))
 }
@@ -187,13 +219,27 @@ macro_rules! impl_op_round {
     };
 }
 
-impl_op_round!(f64, sqrt1_rd(x), "fsqrt {x:d}, {x:d}", rd);
-impl_op_round!(f64, sqrt1_ru(x), "fsqrt {x:d}, {x:d}", ru);
+impl_op_round!(f64, sqrt1_rd_fallback(x), "fsqrt {x:d}, {x:d}", rd);
+impl_op_round!(f64, sqrt1_ru_fallback(x), "fsqrt {x:d}, {x:d}", ru);
 impl_op_round!(f64, sub1_ru(x, y), "fsub {x:d}, {x:d}, {y:d}", ru);
-impl_op_round!(F64X2, add_ru(x, y), "fadd.2d {x:v}, {x:v}, {y:v}", ru);
-impl_op_round!(F64X2, sub_ru(x, y), "fsub.2d {x:v}, {x:v}, {y:v}", ru);
-impl_op_round!(F64X2, mul_ru(x, y), "fmul.2d {x:v}, {x:v}, {y:v}", ru);
-impl_op_round!(F64X2, div_ru(x, y), "fdiv.2d {x:v}, {x:v}, {y:v}", ru);
+impl_op_round!(
+    F64X2,
+    add_ru_fallback(x, y),
+    "fadd.2d {x:v}, {x:v}, {y:v}",
+    ru
+);
+impl_op_round!(
+    F64X2,
+    mul_ru_fallback(x, y),
+    "fmul.2d {x:v}, {x:v}, {y:v}",
+    ru
+);
+impl_op_round!(
+    F64X2,
+    div_ru_fallback(x, y),
+    "fdiv.2d {x:v}, {x:v}, {y:v}",
+    ru
+);
 
 pub(crate) fn mul_add_ru(x: F64X2, y: F64X2, mut z: F64X2) -> F64X2 {
     unsafe {

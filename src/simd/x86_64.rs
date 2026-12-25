@@ -154,13 +154,13 @@ pub(crate) fn trunc(x: F64X2) -> F64X2 {
     unsafe { _mm_round_pd(x, _MM_FROUND_TO_ZERO | _MM_FROUND_NO_EXC) }
 }
 
+pub(crate) fn xor(x: F64X2, y: F64X2) -> F64X2 {
+    unsafe { _mm_xor_pd(x, y) }
+}
+
 /// `shuffle12([x0, x1], [x2, x3]) = [x1, x2]`
 fn shuffle12(x: F64X2, y: F64X2) -> F64X2 {
     unsafe { _mm_shuffle_pd(x, y, 1) }
-}
-
-fn xor(x: F64X2, y: F64X2) -> F64X2 {
-    unsafe { _mm_xor_pd(x, y) }
 }
 
 cfg_if::cfg_if! {

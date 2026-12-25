@@ -14,9 +14,17 @@ cfg_if::cfg_if! {
     } else if #[cfg(target_arch = "aarch64")] {
         mod aarch64;
         pub(crate) use aarch64::*;
+
+        mod error_free_transform;
+        pub(crate) use error_free_transform::*;
     } else if #[cfg(target_arch = "x86_64")] {
         mod x86_64;
         pub(crate) use x86_64::*;
+
+        #[cfg(not(target_feature = "avx512f"))]
+        mod error_free_transform;
+        #[cfg(not(target_feature = "avx512f"))]
+        pub(crate) use error_free_transform::*;
     } else {
         unreachable!();
     }

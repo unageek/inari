@@ -2,6 +2,14 @@
 
 Items marked with ⚠️ are breaking changes.
 
+## Unreleased
+
+### Changed
+
+- Improved the performance of the following operations on x86-64 without AVX-512F and on AArch64:
+  - The binary operators `+`, `-`, `*`, and `/` for `(Dec)Interval`.
+  - `(Dec)Interval::{cancel_minus, cancel_plus, mul_rev_to_pair, recip, sqr, sqrt}`.
+
 ## v2.0.1 - 2026-11-09
 
 ### Fixed
