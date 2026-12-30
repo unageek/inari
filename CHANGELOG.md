@@ -2,7 +2,7 @@
 
 Items marked with ⚠️ are breaking changes.
 
-## Unreleased
+## v2.0.3 - 2026-12-30
 
 ### Changed
 
