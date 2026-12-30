@@ -2,11 +2,17 @@
 
 Items marked with ⚠️ are breaking changes.
 
+## Unreleased
+
+### Changed
+
+- Improved the performance of `(Dec)Interval::{rad, wid}` on x86-64 without AVX-512F support and on AArch64.
+
 ## v2.0.2 - 2026-12-26
 
 ### Changed
 
-- Improved the performance of the arithmetic operations `(Dec)Interval::{add, cancel_minus, cancel_plus, div, mul, mul_rev_to_pair, recip, sqr, sqrt, sub}` on x86-64 without AVX-512F and on AArch64.
+- Improved the performance of the arithmetic operations `(Dec)Interval::{add, cancel_minus, cancel_plus, div, mul, mul_rev_to_pair, recip, sqr, sqrt, sub}` on x86-64 without AVX-512F support and on AArch64.
 
 ## v2.0.1 - 2026-11-09
 

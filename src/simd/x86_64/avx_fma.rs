@@ -54,7 +54,6 @@ macro_rules! impl_op_round {
 
 impl_op_round!(f64, sqrt1_rd_fallback(x), "vsqrtsd {x}, {x}, {x}", rd);
 impl_op_round!(f64, sqrt1_ru_fallback(x), "vsqrtsd {x}, {x}, {x}", ru);
-impl_op_round!(f64, sub1_ru(x, y), "vsubsd {x}, {x}, {y}", ru);
 impl_op_round!(F64X2, add_ru_fallback(x, y), "vaddpd {x}, {x}, {y}", ru);
 impl_op_round!(F64X2, mul_ru_fallback(x, y), "vmulpd {x}, {x}, {y}", ru);
 impl_op_round!(F64X2, div_ru_fallback(x, y), "vdivpd {x}, {x}, {y}", ru);

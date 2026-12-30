@@ -221,7 +221,6 @@ macro_rules! impl_op_round {
 
 impl_op_round!(f64, sqrt1_rd_fallback(x), "fsqrt {x:d}, {x:d}", rd);
 impl_op_round!(f64, sqrt1_ru_fallback(x), "fsqrt {x:d}, {x:d}", ru);
-impl_op_round!(f64, sub1_ru(x, y), "fsub {x:d}, {x:d}, {y:d}", ru);
 impl_op_round!(
     F64X2,
     add_ru_fallback(x, y),

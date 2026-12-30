@@ -174,7 +174,8 @@ impl Interval {
     /// See also: [`Interval::mid`].
     pub fn rad(self) -> f64 {
         let m = self.mid();
-        let rad = f64::max(sub1_ru(m, self.inf_raw()), sub1_ru(self.sup_raw(), m));
+        let rad = add_ru(self.rep, constant(m, -m)); // [m - a; b - m]
+        let rad = extract0(max(rad, swap(rad)));
         if rad == 0.0 {
             0.0
         } else {
@@ -238,7 +239,8 @@ impl Interval {
     /// assert_eq!(Interval::ENTIRE.wid(), f64::INFINITY);
     /// ```
     pub fn wid(self) -> f64 {
-        let wid = sub1_ru(self.sup_raw(), self.inf_raw());
+        let wid = add_ru(self.rep, swap(self.rep)); // [b - a; b - a]
+        let wid = extract0(wid);
         if wid == 0.0 {
             0.0
         } else {

@@ -154,10 +154,6 @@ pub(crate) fn sub_rn(x: F64X2, y: F64X2) -> F64X2 {
     unimplemented!()
 }
 
-pub(crate) fn sub1_ru(_: f64, _: f64) -> f64 {
-    unimplemented!()
-}
-
 pub(crate) fn swap(_: F64X2) -> F64X2 {
     unimplemented!()
 }
